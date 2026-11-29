@@ -1,5 +1,5 @@
 # Pin list for the `benchmark` conda environment. Create with ../setup.sh, not `conda env create -f`.
-# mamba-ssm and flash-attn need the extra flags in that script.
+# mamba-ssm, flash-attn, grouped_gemm, and megablocks need the extra flags in that script.
 name: benchmark
 channels:
   - conda-forge
@@ -40,3 +40,6 @@ dependencies:
       - mamba-ssm==2.2.2
       - causal-conv1d==1.5.0.post8
       - flash-attn==2.7.4.post1
+      - stanford-stk==0.7.1
+      - grouped_gemm==0.1.6
+      - megablocks==0.7.0

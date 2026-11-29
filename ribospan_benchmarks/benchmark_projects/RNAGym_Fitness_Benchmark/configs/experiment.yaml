@@ -384,6 +384,7 @@ models:
     - RIBOSPAN-10K-15
     - RIBOSPAN-10K-40
     - LIMBER-macro
+    - EVA
   device: cuda:0
   dtype: bfloat16
   skip_existing: true

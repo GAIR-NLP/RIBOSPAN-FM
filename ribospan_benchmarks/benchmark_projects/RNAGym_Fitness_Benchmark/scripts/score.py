@@ -1,7 +1,10 @@
 # Copyright (c) 2026 RIBOSPAN Team Authors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Zero-shot masked-marginal scoring of RNAGym DMS assays."""
+"""Zero-shot scoring of RNAGym DMS assays.
+
+Masked LMs use masked marginals; causal LMs use the sequence log-likelihood.
+"""
 
 from __future__ import annotations
 
@@ -192,12 +195,16 @@ def score_model_dataset(
         print(f"skip existing {dataset_id}/{model_name}", flush=True)
         return metrics_path
     wt = str(metadata["wt_sequence"])
-    scores = score_assay(
-        scorer=scorer,
-        wt_sequence=wt,
-        mutants=mutants,
-        batch_size=batch_size,
-    )
+    strategy = getattr(scorer, "strategy", "masked-marginals")
+    if strategy == "masked-marginals":
+        scores = score_assay(
+            scorer=scorer,
+            wt_sequence=wt,
+            mutants=mutants,
+            batch_size=batch_size,
+        )
+    else:
+        scores = scorer.score_variants(wt, mutants["mutant"].tolist())
     scored = mutants.copy()
     scored["model_score"] = scores
     scored.to_csv(dest / "scores.csv", index=False)
@@ -214,7 +221,7 @@ def score_model_dataset(
         "dataset_id": dataset_id,
         "model": model_name,
         "rna_type": metadata.get("rna_type"),
-        "strategy": "masked-marginals",
+        "strategy": strategy,
         "wt_length": metadata.get("wt_length"),
         "metrics": metrics,
     }

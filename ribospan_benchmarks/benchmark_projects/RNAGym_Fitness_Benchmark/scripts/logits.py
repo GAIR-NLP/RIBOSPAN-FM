@@ -172,4 +172,8 @@ def build_scorer(loaded: Any) -> MLMScorer:
         from scripts.limber_io import LIMBERScorer
 
         return LIMBERScorer(loaded)
-    raise TypeError(f"no MLM scorer for {name}")
+    if name == "LoadedEVA":
+        from scripts.eva_io import EVAScorer
+
+        return EVAScorer(loaded)
+    raise TypeError(f"no scorer for {name}")

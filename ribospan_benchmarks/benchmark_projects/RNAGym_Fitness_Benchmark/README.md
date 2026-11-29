@@ -1,7 +1,9 @@
 # RNAGym Fitness Benchmark
 
-Frozen masked-marginal MLM scores on the RNAGym DMS assays
+Frozen zero-shot scores on the RNAGym DMS assays
 (growth, cleavage, binding, splicing, …). No linear probe, no fine-tuning.
+Masked LMs are scored by masked marginals. EVA is autoregressive and is scored
+as RNAGym scores Evo 2: the mean log-likelihood of each full variant sequence.
 
 Environment and checkpoints: [`../../README.md`](../../README.md).
 

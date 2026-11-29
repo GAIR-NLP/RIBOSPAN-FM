@@ -55,3 +55,8 @@ models:
     source_path: LIMBER-macro
     context_window: 1024
     backend: limber
+
+  - name: EVA
+    source_path: EVA
+    context_window: 8192
+    backend: eva

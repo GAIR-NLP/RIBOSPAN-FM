@@ -103,6 +103,9 @@ get "https://zenodo.org/records/20481998/files/HydraRNA_model.pt?download=1" \
   "$W/HydraRNA/HydraRNA_model.pt" 336791962
 hf Ziyao1010/LIMBER LIMBER-macro/pytorch_model.bin "$W/LIMBER-macro/pytorch_model.bin" 2657362522
 hf Ziyao1010/LIMBER LIMBER-macro/model_config.json "$W/LIMBER-macro/model_config.json" 2179
+hf GENTEL-Lab/EVA EVA_1.4B_CLM/model_weights.pt "$W/EVA/model_weights.pt" 3057231170
+hf GENTEL-Lab/EVA EVA_1.4B_CLM/config.json "$W/EVA/config.json" 691
+hf GENTEL-Lab/EVA EVA_1.4B_CLM/tokenizer.json "$W/EVA/tokenizer.json" 23358
 get "https://github.com/heqin-zhu/structRFM/releases/download/v0.0.8/structRFM_checkpoint.tar.gz" \
   "$W/structRFM/structRFM_checkpoint.tar.gz" 319391429
 get "https://github.com/heqin-zhu/structRFM/releases/download/v0.0.8/structRFM_SSP_bpRNA1m.pt" \
@@ -214,6 +217,15 @@ export CUDA_HOME="${CUDA_HOME:-$CONDA_PREFIX}"
 export MAX_JOBS="${MAX_JOBS:-4}"
 python -m pip install flash-attn==2.7.4.post1 --no-build-isolation \
   || echo "warning: flash-attn install failed; HydraRNA load needs flash_attn 2.7.x"
+NVIDIA_INCLUDE="$(python - <<'PY' || true
+from pathlib import Path
+import nvidia
+print(":".join(str(path) for path in sorted(Path(list(nvidia.__path__)[0]).glob("*/include"))))
+PY
+)"
+CPATH="$NVIDIA_INCLUDE${CPATH:+:$CPATH}" python -m pip install --no-deps --no-build-isolation \
+  stanford-stk==0.7.1 grouped_gemm==0.1.6 megablocks==0.7.0 \
+  || echo "warning: megablocks install failed; EVA is skipped without megablocks and grouped_gemm"
 "$ROOT/benchmark_projects/LIMBER_Secondary_Structure_Benchmark/setup.sh"
 if [[ "$CREATED" -eq 1 ]]; then
   trap - ERR

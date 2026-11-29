@@ -390,6 +390,10 @@ def checkpoint_files_present(path: Path, backend: str | None = "rnabert") -> tup
         if (path / "model_config.json").is_file() and (path / "pytorch_model.bin").is_file():
             return True, ""
         return False, f"missing LIMBER weights under {path}"
+    if name == "eva":
+        if all((path / item).is_file() for item in ("config.json", "tokenizer.json", "model_weights.pt")):
+            return True, ""
+        return False, f"missing EVA weights under {path}"
     return True, ""
 
 

@@ -308,10 +308,26 @@ def hydrarna_runtime_available() -> tuple[bool, str]:
     return True, ""
 
 
+def eva_runtime_available() -> tuple[bool, str]:
+    """Return whether this process can run EVA's MegaBlocks layers."""
+
+    try:
+        import grouped_gemm  # noqa: F401
+        import megablocks  # noqa: F401
+    except ImportError:
+        return False, (
+            "megablocks / grouped_gemm are not importable; run setup.sh for "
+            "the benchmark conda environment"
+        )
+    return True, ""
+
+
 def backend_runtime_available(backend: str | None) -> tuple[bool, str]:
     name = (backend or "rnabert").lower()
     if name in {"hydrarna", "hydra-rna", "hydra"}:
         return hydrarna_runtime_available()
+    if name == "eva":
+        return eva_runtime_available()
     return True, ""
 
 
@@ -379,6 +395,15 @@ def load_encoder(
         from scripts.limber_io import load_limber_encoder
 
         return load_limber_encoder(
+            spec,
+            device=device,
+            dtype=dtype,
+            requested_max_length=requested_max_length,
+        )
+    if backend == "eva":
+        from scripts.eva_io import load_eva
+
+        return load_eva(
             spec,
             device=device,
             dtype=dtype,

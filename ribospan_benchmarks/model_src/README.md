@@ -12,6 +12,7 @@ model_src/
   RiboGRAM/     # RiboGRAM
   LIMBER/       # LIMBER
   structRFM/    # structRFM
+  EVA/          # EVA
 ```
 
 RNA-FM is the `rna-fm` pip package from `setup.sh`, not a tree here.
