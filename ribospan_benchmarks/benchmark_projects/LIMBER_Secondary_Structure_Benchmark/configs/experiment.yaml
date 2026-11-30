@@ -15,6 +15,11 @@ protocol:
 figure:
   models: [LIMBER-macro, RIBOSPAN-10K-15, RIBOSPAN-10K-40]
 
+# ArchiveII families whose reference structures carry pseudoknots. The
+# pseudoknot stage scores their crossing base pairs alone.
+pseudoknot:
+  families: [16s, 23s, tmRNA, RNaseP, grp1, telomerase]
+
 max_len: 512
 epochs: 26
 base_lr: 0.0005

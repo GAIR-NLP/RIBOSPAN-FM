@@ -20,7 +20,7 @@ from scripts.config import load_experiment_config, model_rows, output_dir, task_
 from scripts.decoder import prob_mat_to_sec_struct  # noqa: E402
 from scripts.metrics import assert_protocol_cases  # noqa: E402
 
-STAGES = ("check", "train", "summarize", "all")
+STAGES = ("check", "train", "pseudoknot", "summarize", "all")
 ARCHIVE_FAMILIES = (
     "16s",
     "23s",
@@ -82,6 +82,26 @@ def run_check(config_path: str | None) -> int:
     return 1 if missing else 0
 
 
+def run_pseudoknot(config: dict, root: Path, args: argparse.Namespace) -> None:
+    from scripts.pseudoknot import score_pseudoknots
+
+    if args.task not in (None, "archiveII_lfo"):
+        return
+    families = tuple((config.get("pseudoknot") or {}).get("families") or ())
+    if args.family:
+        families = tuple(family for family in families if family == args.family)
+    names = [args.model] if args.model else [row["name"] for row in model_rows(config, root)]
+    for name in names:
+        score_pseudoknots(
+            config,
+            root,
+            model_name=name,
+            families=families,
+            device=torch.device(args.device),
+            skip_existing=not args.no_skip_existing,
+        )
+
+
 def run_summarize(config: dict, root: Path) -> None:
     from scripts.summarize import summarize
 
@@ -119,13 +139,20 @@ def main() -> int:
     parser.add_argument("--family", default=None, help="One ArchiveII family. Default: all nine.")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--max-train", type=int, default=0, help="Cap the training split. 0 uses all of it.")
-    parser.add_argument("--no-skip-existing", action="store_true")
+    parser.add_argument(
+        "--no-skip-existing",
+        action="store_true",
+        help="Rerun even when result.json or pseudoknot.json exists.",
+    )
     args = parser.parse_args()
     if args.stage == "check":
         return run_check(args.config)
     config, root = load_experiment_config(args.config)
     if args.stage == "summarize":
         run_summarize(config, root)
+        return 0
+    if args.stage == "pseudoknot":
+        run_pseudoknot(config, root, args)
         return 0
     from scripts.train import train_protocol
 
@@ -144,6 +171,7 @@ def main() -> int:
             max_train=args.max_train,
         )
     if args.stage == "all":
+        run_pseudoknot(config, root, args)
         run_summarize(config, root)
     return 0
 

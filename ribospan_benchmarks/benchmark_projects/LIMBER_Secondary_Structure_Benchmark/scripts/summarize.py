@@ -8,7 +8,9 @@ sequences. ArchiveII leave-one-family-out is reported as LIMBER does: the mean
 F1 pooled over the test sequences of all held-out families.
 
 The figure shows the per-sequence F1 behind those numbers for the models under
-``figure.models`` of the experiment configuration.
+``figure.models`` of the experiment configuration. The pseudoknot table lists the
+crossing-pair scores of the families under ``pseudoknot.families``, one row per
+model and family.
 """
 
 from __future__ import annotations
@@ -43,6 +45,17 @@ FAMILY_FIELDS = [
     "median_F1",
     "mean_precision",
     "mean_recall",
+]
+PSEUDOKNOT_FIELDS = [
+    "model",
+    "family",
+    "num_test",
+    "num_pk",
+    "ref_crossing_pairs",
+    "pred_crossing_pairs",
+    "Fcb_precision",
+    "Fcb_recall",
+    "Fcb_F1",
 ]
 
 
@@ -114,6 +127,8 @@ def summarize(
 
     summary_rows: list[dict[str, Any]] = []
     family_rows: list[dict[str, Any]] = []
+    pseudoknot_rows: list[dict[str, Any]] = []
+    pseudoknot_families = (config.get("pseudoknot") or {}).get("families") or []
     for model in (row["name"] for row in model_rows(config, root)):
         summary: dict[str, Any] = {"model": model}
         for task in SINGLE_SPLIT_TASKS:
@@ -145,14 +160,22 @@ def summarize(
             )
         if len(summary) > 1:
             summary_rows.append(summary)
+        for family in pseudoknot_families:
+            result = _result(
+                output_dir(config, root, model, ARCHIVE_TASK, family) / "pseudoknot.json"
+            )
+            if result is not None:
+                pseudoknot_rows.append({"model": model, **result})
 
     destination = _output_root(config, root)
     destination.mkdir(parents=True, exist_ok=True)
     summary_path = destination / "summary.tsv"
     family_path = destination / "summary_archiveII_by_family.tsv"
+    pseudoknot_path = destination / "summary_pseudoknot.tsv"
     json_path = destination / "summary.json"
     _write_tsv(summary_path, SUMMARY_FIELDS, summary_rows)
     _write_tsv(family_path, FAMILY_FIELDS, family_rows)
+    _write_tsv(pseudoknot_path, PSEUDOKNOT_FIELDS, pseudoknot_rows)
     json_path.write_text(
         json.dumps(
             {
@@ -161,10 +184,20 @@ def summarize(
                     {field: row.get(field) for field in FAMILY_FIELDS}
                     for row in family_rows
                 ],
+                "pseudoknot": [
+                    {field: row.get(field) for field in PSEUDOKNOT_FIELDS}
+                    for row in pseudoknot_rows
+                ],
             },
             indent=2,
         )
         + "\n",
         encoding="utf-8",
     )
-    return [summary_path, family_path, json_path, *_figure(config, root, families)]
+    return [
+        summary_path,
+        family_path,
+        pseudoknot_path,
+        json_path,
+        *_figure(config, root, families),
+    ]
